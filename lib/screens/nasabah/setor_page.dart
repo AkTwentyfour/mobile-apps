@@ -20,7 +20,12 @@ class SetorPage extends StatefulWidget {
 
 class _SetorPageState extends State<SetorPage> {
   static const _lainnya = 'Lainnya…';
-  static const _slot = ['08:00–10:00', '10:00–12:00', '13:00–15:00', '15:00–17:00'];
+  static const _slot = [
+    '08:00–10:00',
+    '10:00–12:00',
+    '13:00–15:00',
+    '15:00–17:00',
+  ];
   static const _slotPenuh = 3;
 
   final Set<String> _pilih = {'plastik', 'kertas'};
@@ -46,7 +51,8 @@ class _SetorPageState extends State<SetorPage> {
     super.dispose();
   }
 
-  TextEditingController _ctrl(String id) => _jenisLain.putIfAbsent(id, TextEditingController.new);
+  TextEditingController _ctrl(String id) =>
+      _jenisLain.putIfAbsent(id, TextEditingController.new);
 
   List<DateTime> get _pilihanHari {
     final n = DateTime.now();
@@ -111,7 +117,14 @@ class _SetorPageState extends State<SetorPage> {
           children: [
             Text('Form Pengajuan Setor'),
             SizedBox(height: 2),
-            Text('Berat ditimbang petugas saat penjemputan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.teksAbu)),
+            Text(
+              'Berat ditimbang petugas saat penjemputan',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: AppColors.teksAbu,
+              ),
+            ),
           ],
         ),
         shape: const Border(bottom: BorderSide(color: AppColors.garis)),
@@ -120,15 +133,24 @@ class _SetorPageState extends State<SetorPage> {
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         children: [
           // 1. Kategori
-          const _Judul('1. Kategori yang disetor *', sub: 'Boleh lebih dari satu, tiap kategori dikemas terpisah.'),
+          const _Judul(
+            '1. Kategori yang disetor *',
+            sub: 'Boleh lebih dari satu, tiap kategori dikemas terpisah.',
+          ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              for (var i = 0; i < s.kategori.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(child: _chipKategori(s.kategori[i])),
-              ],
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const jarak = 8.0;
+              final lebar = (constraints.maxWidth - (jarak * 2)) / 3;
+              return Wrap(
+                spacing: jarak,
+                runSpacing: jarak,
+                children: [
+                  for (final k in s.kategori)
+                    SizedBox(width: lebar, child: _chipKategori(k)),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 20),
 
@@ -142,11 +164,18 @@ class _SetorPageState extends State<SetorPage> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: const Color(0xFFC9D3CB)),
               ),
-              child: const Text('Pilih minimal satu kategori di atas.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.teksAbu)),
+              child: const Text(
+                'Pilih minimal satu kategori di atas.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.teksAbu),
+              ),
             ),
           for (final k in s.kategori)
             if (_pilih.contains(k.id))
-              Padding(padding: const EdgeInsets.only(bottom: 10), child: _kartuItem(k)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _kartuItem(k),
+              ),
           KotakCentang(
             nilai: _sudahDipilah,
             onUbah: (v) => setState(() => _sudahDipilah = v),
@@ -181,7 +210,10 @@ class _SetorPageState extends State<SetorPage> {
           const SizedBox(height: 12),
 
           // 4. Lokasi
-          const _Judul('4. Titik Jemput (GPS) *', sub: 'Pin awal = alamat rumahmu. Tekan tombol GPS untuk lokasi sekarang.'),
+          const _Judul(
+            '4. Titik Jemput (GPS) *',
+            sub: 'Pin awal = alamat rumahmu. Tekan tombol GPS untuk lokasi sekarang.',
+          ),
           const SizedBox(height: 10),
           PilihLokasi(
             awal: s.titikRumah,
@@ -191,13 +223,17 @@ class _SetorPageState extends State<SetorPage> {
           TextField(
             controller: _alamat,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Alamat / patokan titik jemput'),
+            decoration: const InputDecoration(
+              labelText: 'Alamat / patokan titik jemput',
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _catatan,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Catatan untuk petugas (opsional)'),
+            decoration: const InputDecoration(
+              labelText: 'Catatan untuk petugas (opsional)',
+            ),
           ),
         ],
       ),
@@ -215,9 +251,17 @@ class _SetorPageState extends State<SetorPage> {
               if (!_valid)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 8),
-                  child: Text('Pilih kategori, isi jenis, dan centang konfirmasi pilah dulu.', style: TextStyle(fontSize: 11, color: AppColors.teksAbu)),
+                  child: Text(
+                    'Pilih kategori, isi jenis, dan centang konfirmasi pilah dulu.',
+                    style: TextStyle(fontSize: 11, color: AppColors.teksAbu),
+                  ),
                 ),
-              TombolUtama(label: 'Ajukan Penjemputan', icon: Icons.check, memuat: _memuat, onPressed: _valid ? _ajukan : null),
+              TombolUtama(
+                label: 'Ajukan Penjemputan',
+                icon: Icons.check,
+                memuat: _memuat,
+                onPressed: _valid ? _ajukan : null,
+              ),
             ],
           ),
         ),
@@ -231,19 +275,39 @@ class _SetorPageState extends State<SetorPage> {
       color: on ? AppColors.hijauMuda : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: on ? AppColors.hijau : AppColors.garisInput, width: on ? 1.5 : 1),
+        side: BorderSide(
+          color: on ? AppColors.hijau : AppColors.garisInput,
+          width: on ? 1.5 : 1,
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => setState(() => on ? _pilih.remove(k.id) : _pilih.add(k.id)),
-        child: SizedBox(
-          height: 72,
+        onTap: () =>
+            setState(() => on ? _pilih.remove(k.id) : _pilih.add(k.id)),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 74),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(k.icon, size: 20, color: on ? AppColors.hijauTua : const Color(0xFF3C4B40)),
+              Icon(
+                k.icon,
+                size: 22,
+                color: on ? AppColors.hijauTua : const Color(0xFF3C4B40),
+              ),
               const SizedBox(height: 6),
-              Text(k.namaPendek, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: on ? AppColors.hijauTua : const Color(0xFF3C4B40))),
+              Text(
+                k.namaPendek,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: on ? AppColors.hijauTua : const Color(0xFF3C4B40),
+                ),
+              ),
             ],
           ),
         ),
@@ -265,15 +329,30 @@ class _SetorPageState extends State<SetorPage> {
             children: [
               KategoriIkon(k, size: 32),
               const SizedBox(width: 10),
-              Expanded(child: Text(k.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+              Expanded(
+                child: Text(
+                  k.nama,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
               Text(
                 k.residu ? '0 poin' : '${rupiah(k.hargaPerKg)}/kg',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.teksAbu),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.teksAbu,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          const Text('Jenis sampah', style: TextStyle(fontSize: 11, color: AppColors.teksAbu)),
+          const Text(
+            'Jenis sampah',
+            style: TextStyle(fontSize: 11, color: AppColors.teksAbu),
+          ),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -286,11 +365,17 @@ class _SetorPageState extends State<SetorPage> {
               isExpanded: true,
               underline: const SizedBox.shrink(),
               borderRadius: BorderRadius.circular(12),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.teks),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.teks,
+              ),
               items: [
-                for (final j in [...daftarJenis, _lainnya]) DropdownMenuItem(value: j, child: Text(j)),
+                for (final j in [...daftarJenis, _lainnya])
+                  DropdownMenuItem(value: j, child: Text(j)),
               ],
-              onChanged: (v) => setState(() => _jenis[k.id] = v ?? daftarJenis.first),
+              onChanged: (v) =>
+                  setState(() => _jenis[k.id] = v ?? daftarJenis.first),
             ),
           ),
           if (jenis == _lainnya) ...[
@@ -306,7 +391,11 @@ class _SetorPageState extends State<SetorPage> {
             const SizedBox(height: 6),
             Text(
               'Petugas akan mengecek di lokasi apakah jenis ini punya nilai jual di kategori ${k.nama}.',
-              style: const TextStyle(fontSize: 11, height: 1.4, color: AppColors.teksAbu),
+              style: const TextStyle(
+                fontSize: 11,
+                height: 1.4,
+                color: AppColors.teksAbu,
+              ),
             ),
           ],
           if (k.residu) ...[
@@ -320,11 +409,18 @@ class _SetorPageState extends State<SetorPage> {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Expanded(child: Text('Jumlah kemasan', style: TextStyle(fontSize: 12, color: AppColors.teksAbu))),
+              const Expanded(
+                child: Text(
+                  'Jumlah kemasan',
+                  style: TextStyle(fontSize: 12, color: AppColors.teksAbu),
+                ),
+              ),
               Stepper2(
                 teks: '$jumlah ${k.satuan}',
                 lebarTeks: 84,
-                onKurang: jumlah > 1 ? () => setState(() => _jumlah[k.id] = jumlah - 1) : null,
+                onKurang: jumlah > 1
+                    ? () => setState(() => _jumlah[k.id] = jumlah - 1)
+                    : null,
                 onTambah: () => setState(() => _jumlah[k.id] = jumlah + 1),
               ),
             ],
@@ -351,9 +447,18 @@ class _SetorPageState extends State<SetorPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(namaHari(d), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-          Text('${d.day}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-          Text(namaBulan(d), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+          Text(
+            namaHari(d),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          Text(
+            '${d.day}',
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
+          Text(
+            namaBulan(d),
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -385,10 +490,16 @@ class _Judul extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(teks, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        Text(
+          teks,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
         if (sub != null) ...[
           const SizedBox(height: 2),
-          Text(sub!, style: const TextStyle(fontSize: 11, color: AppColors.teksAbu)),
+          Text(
+            sub!,
+            style: const TextStyle(fontSize: 11, color: AppColors.teksAbu),
+          ),
         ],
       ],
     );
@@ -396,7 +507,13 @@ class _Judul extends StatelessWidget {
 }
 
 class _Pilihan extends StatelessWidget {
-  const _Pilihan({required this.aktif, required this.onTap, required this.child, required this.tinggi, this.nonaktif = false});
+  const _Pilihan({
+    required this.aktif,
+    required this.onTap,
+    required this.child,
+    required this.tinggi,
+    this.nonaktif = false,
+  });
 
   final bool aktif;
   final bool nonaktif;
@@ -406,13 +523,19 @@ class _Pilihan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = nonaktif ? AppColors.teksPudar : (aktif ? AppColors.hijauTua : const Color(0xFF3C4B40));
+    final fg = nonaktif
+        ? AppColors.teksPudar
+        : (aktif ? AppColors.hijauTua : const Color(0xFF3C4B40));
     return Material(
-      color: nonaktif ? AppColors.latar : (aktif ? AppColors.hijauMuda : Colors.white),
+      color: nonaktif
+          ? AppColors.latar
+          : (aktif ? AppColors.hijauMuda : Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: aktif ? AppColors.hijau : (nonaktif ? const Color(0xFFC9D3CB) : AppColors.garisInput),
+          color: aktif
+              ? AppColors.hijau
+              : (nonaktif ? const Color(0xFFC9D3CB) : AppColors.garisInput),
           width: aktif ? 1.5 : 1,
         ),
       ),
@@ -422,7 +545,10 @@ class _Pilihan extends StatelessWidget {
         child: SizedBox(
           height: tinggi,
           child: Center(
-            child: DefaultTextStyle.merge(style: TextStyle(color: fg), child: child),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: fg),
+              child: child,
+            ),
           ),
         ),
       ),

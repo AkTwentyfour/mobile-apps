@@ -72,7 +72,7 @@ class AppState extends ChangeNotifier {
 
   // ---------------- Getter bantu ----------------
   Peran? get peran => saya?.peran;
-  
+
   bool get sudahLogin => saya != null;
 
   /// Ambil daftar kategori & harga untuk mode tamu (sebelum login).
@@ -679,6 +679,60 @@ class AppState extends ChangeNotifier {
 
   Future<void> simpanHarga(Map<String, int> hargaBaru) async {
     await _db.rpc('simpan_harga', params: {'p_harga': hargaBaru});
+    await _segarkan();
+  }
+
+  // =====================================================================
+  // AKSI SUPER ADMIN
+  // =====================================================================
+
+  /// Ambil seluruh profil user (dipakai halaman Kelola User Super Admin).
+  Future<List<Profil>> muatSemuaUser() async {
+    final rows = await _db
+        .from('profiles')
+        .select(
+          'id, nama, no_hp, peran, alamat, rw, lat, lng, wilayah, rw_layanan, saldo',
+        )
+        .order('dibuat', ascending: false);
+    return (rows as List).map((raw) {
+      final r = Map<String, dynamic>.from(raw as Map);
+      return Profil(
+        id: r['id'] as String,
+        nama: r['nama'] as String? ?? '',
+        noHp: r['no_hp'] as String? ?? '',
+        peran: peranDari(r['peran'] as String?),
+        alamat: r['alamat'] as String? ?? '',
+        rw: _int(r['rw']),
+        lat: _dbl(r['lat']),
+        lng: _dbl(r['lng']),
+        wilayah: r['wilayah'] as String? ?? '',
+        rwLayanan: ((r['rw_layanan'] as List?) ?? const [])
+            .map((e) => (e as num).toInt())
+            .toList(),
+        saldo: _int(r['saldo']),
+      );
+    }).toList();
+  }
+
+  /// Ubah peran & (opsional) wilayah petugas melalui RPC server.
+  Future<void> ubahPeranUser({
+    required String userId,
+    required Peran peranBaru,
+    String wilayah = '',
+    List<int> rwLayanan = const [],
+  }) async {
+    final kodePeran = peranBaru == Peran.superAdmin
+        ? 'super_admin'
+        : peranBaru.name;
+    await _db.rpc(
+      'ubah_peran_user',
+      params: {
+        'p_user': userId,
+        'p_peran': kodePeran,
+        'p_wilayah': wilayah,
+        'p_rw_layanan': rwLayanan,
+      },
+    );
     await _segarkan();
   }
 

@@ -165,6 +165,7 @@ class BerandaNasabahPage extends StatelessWidget {
             // Kartu poin
             Container(
               padding: const EdgeInsets.all(20),
+              margin: const EdgeInsets.only(top: 10),
               decoration: BoxDecoration(
                 color: AppColors.hijauTua,
                 borderRadius: BorderRadius.circular(22),

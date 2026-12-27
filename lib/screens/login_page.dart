@@ -8,6 +8,7 @@ import 'admin/admin_shell.dart';
 import 'daftar_page.dart';
 import 'nasabah/nasabah_shell.dart';
 import 'petugas/petugas_shell.dart';
+import 'super_admin/super_admin_shell.dart';
 
 /// Halaman pertama sesuai peran akun.
 Widget halamanAwal(Peran p) {
@@ -19,7 +20,7 @@ Widget halamanAwal(Peran p) {
     case Peran.admin:
       return const AdminShell();
     case Peran.superAdmin:
-      return const AdminShell();
+      return const SuperAdminShell();
   }
 }
 
