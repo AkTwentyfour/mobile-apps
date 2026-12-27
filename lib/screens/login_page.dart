@@ -18,10 +18,12 @@ Widget halamanAwal(Peran p) {
       return const PetugasShell();
     case Peran.admin:
       return const AdminShell();
+    case Peran.superAdmin:
+      return const AdminShell();
   }
 }
 
-const _labelPeran = ['Nasabah', 'Petugas', 'Admin'];
+const _labelPeran = ['Nasabah', 'Petugas', 'Admin', 'Super Admin'];
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -61,7 +63,10 @@ class _LoginPageState extends State<LoginPage> {
     if (s.peran != _peran) {
       toast(context, 'Akun ini terdaftar sebagai ${_labelPeran[s.peran!.index]}');
     }
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => halamanAwal(s.peran!)));
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => halamanAwal(s.peran!)),
+      (_) => false,
+    );
   }
 
   String get _catatan {
@@ -72,6 +77,8 @@ class _LoginPageState extends State<LoginPage> {
         return 'Akun petugas dibuat admin: daftar dulu, lalu admin mengubah perannya di database (supabase/seed_demo.sql).';
       case Peran.admin:
         return 'Akun admin untuk pengelola: bagi tugas petugas, setujui pencairan, atur harga.';
+      case Peran.superAdmin:
+        return 'Akun super admin untuk pengelola utama: memantau seluruh data operasional dan peran pengguna.';
     }
   }
 

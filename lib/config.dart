@@ -8,11 +8,11 @@
 class Konfig {
   static const supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://jhgplpcakicjpqiuvifl.supabase.co/rest/v1/',
+    defaultValue: 'https://oelmbwfxacdioomfxbsl.supabase.co',
   );
   static const supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoZ3BscGNha2ljanBxaXV2aWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2Njk5NDMsImV4cCI6MjExMzI0NTk0M30.5twYdVpdPgo6GTzoNS7VczKpyrXD_SyCb3IAHM0ZhSs',
+    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9lbG1id2Z4YWNkaW9vbWZ4YnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzA3NTMsImV4cCI6MjExMzk0Njc1M30.5LriDp4SCb310l-4laZ831bJ8R6iAW-fPeJUOlEAGOo',
   );
 
   /// Login memakai nomor HP + PIN. Di Supabase disimpan sebagai email

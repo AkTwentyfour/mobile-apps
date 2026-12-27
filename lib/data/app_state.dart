@@ -14,7 +14,8 @@ String pesanGalat(Object e) {
   if (e is AuthException) {
     final m = e.message.toLowerCase();
     if (m.contains('invalid login')) return 'Nomor HP atau PIN salah';
-    if (m.contains('already registered') || m.contains('already been registered')) {
+    if (m.contains('already registered') ||
+        m.contains('already been registered')) {
       return 'Nomor HP sudah terdaftar. Silakan masuk.';
     }
     if (m.contains('email not confirmed')) {
@@ -29,7 +30,9 @@ String pesanGalat(Object e) {
   if (e is PostgrestException) return e.message;
   if (e is LokasiGagal) return e.pesan;
   final s = e.toString();
-  if (s.contains('Failed host lookup') || s.contains('ClientException') || s.contains('SocketException')) {
+  if (s.contains('Failed host lookup') ||
+      s.contains('ClientException') ||
+      s.contains('SocketException')) {
     return 'Tidak ada koneksi ke server. Cek internet / konfigurasi Supabase.';
   }
   return s.replaceFirst('Exception: ', '');
@@ -38,7 +41,8 @@ String pesanGalat(Object e) {
 String _tglSql(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-DateTime? _waktu(dynamic v) => v == null ? null : DateTime.parse(v as String).toLocal();
+DateTime? _waktu(dynamic v) =>
+    v == null ? null : DateTime.parse(v as String).toLocal();
 double? _dbl(dynamic v) => v == null ? null : (v as num).toDouble();
 int _int(dynamic v) => v == null ? 0 : (v as num).toInt();
 
@@ -68,23 +72,39 @@ class AppState extends ChangeNotifier {
 
   // ---------------- Getter bantu ----------------
   Peran? get peran => saya?.peran;
+  
+  bool get sudahLogin => saya != null;
+
+  /// Ambil daftar kategori & harga untuk mode tamu (sebelum login).
+  Future<void> muatKategoriPublik() async {
+    final rows = await _db.from('kategori').select().order('urutan');
+    kategori
+      ..clear()
+      ..addAll(
+        (rows as List).map((r) => _kategoriDari(Map<String, dynamic>.from(r))),
+      );
+    notifyListeners();
+  }
+
   String get idSaya => saya?.id ?? '';
   String get namaNasabah => saya?.nama ?? '';
   String get teleponNasabah => saya?.noHp ?? '';
-  String get alamatNasabah => (saya?.alamat ?? '').isEmpty ? 'Alamat belum diisi' : saya!.alamat;
+  String get alamatNasabah =>
+      (saya?.alamat ?? '').isEmpty ? 'Alamat belum diisi' : saya!.alamat;
   int get rwNasabah => saya?.rw ?? 0;
   String get namaAdmin => saya?.nama ?? '';
-  LatLng? get titikRumah =>
-      (saya?.lat != null && saya?.lng != null) ? LatLng(saya!.lat!, saya!.lng!) : null;
+  LatLng? get titikRumah => (saya?.lat != null && saya?.lng != null)
+      ? LatLng(saya!.lat!, saya!.lng!)
+      : null;
 
   Petugas get petugasLogin => Petugas(
-        id: idSaya,
-        nama: saya?.nama ?? '',
-        inisial: inisialDari(saya?.nama ?? ''),
-        wilayah: (saya?.wilayah ?? '').isEmpty ? 'Semua RW' : saya!.wilayah,
-        rw: saya?.rwLayanan ?? const [],
-        noHp: saya?.noHp ?? '',
-      );
+    id: idSaya,
+    nama: saya?.nama ?? '',
+    inisial: inisialDari(saya?.nama ?? ''),
+    wilayah: (saya?.wilayah ?? '').isEmpty ? 'Semua RW' : saya!.wilayah,
+    rw: saya?.rwLayanan ?? const [],
+    noHp: saya?.noHp ?? '',
+  );
 
   Kategori kat(String id) {
     for (final k in kategori) {
@@ -93,7 +113,8 @@ class AppState extends ChangeNotifier {
     return _kategoriDari({'id': id, 'nama': id, 'nama_pendek': id});
   }
 
-  List<Kategori> get kategoriBernilai => kategori.where((k) => !k.residu).toList();
+  List<Kategori> get kategoriBernilai =>
+      kategori.where((k) => !k.residu).toList();
 
   Petugas? petugasById(String? id) {
     if (id == null) return null;
@@ -129,10 +150,13 @@ class AppState extends ChangeNotifier {
   int get ditahanSaya => ditahanOf(idSaya);
   int get poinTersedia => saldoSaya - ditahanSaya;
 
-  List<Setoran> get setoranSaya => setoran.where((s) => s.nasabahId == idSaya).toList();
+  List<Setoran> get setoranSaya =>
+      setoran.where((s) => s.nasabahId == idSaya).toList();
 
   Setoran? get setoranAktifSaya {
-    final aktif = setoranSaya.where((s) => s.status != StatusSetoran.selesai).toList();
+    final aktif = setoranSaya
+        .where((s) => s.status != StatusSetoran.selesai)
+        .toList();
     if (aktif.isEmpty) return null;
     final dijemput = aktif.where((s) => s.status == StatusSetoran.dijemput);
     return dijemput.isNotEmpty ? dijemput.first : aktif.first;
@@ -151,7 +175,9 @@ class AppState extends ChangeNotifier {
   int get notifBelumDibaca => notif.where((n) => !n.dibaca).length;
 
   List<Setoran> tugasPetugas(String petugasId, StatusSetoran status) {
-    final list = setoran.where((s) => s.petugasId == petugasId && s.status == status).toList();
+    final list = setoran
+        .where((s) => s.petugasId == petugasId && s.status == status)
+        .toList();
     list.sort((a, b) => a.tanggal.compareTo(b.tanggal));
     return list;
   }
@@ -160,15 +186,20 @@ class AppState extends ChangeNotifier {
       .where((s) => s.status == StatusSetoran.diajukan && s.petugasId == null)
       .toList();
 
-  List<Setoran> get sudahDitugaskan =>
-      setoran.where((s) => s.status != StatusSetoran.selesai && s.petugasId != null).toList();
+  List<Setoran> get sudahDitugaskan => setoran
+      .where((s) => s.status != StatusSetoran.selesai && s.petugasId != null)
+      .toList();
 
   int bebanPetugas(String petugasId) => setoran
-      .where((s) => s.petugasId == petugasId && s.status != StatusSetoran.selesai)
+      .where(
+        (s) => s.petugasId == petugasId && s.status != StatusSetoran.selesai,
+      )
       .length;
 
   bool saldoCukup(Pencairan p) =>
-      saldoOf(p.nasabahId) - (ditahanOf(p.nasabahId) - (p.aktif ? p.poin : 0)) >= p.poin;
+      saldoOf(p.nasabahId) -
+          (ditahanOf(p.nasabahId) - (p.aktif ? p.poin : 0)) >=
+      p.poin;
 
   bool _hariIni(DateTime? d) {
     if (d == null) return false;
@@ -176,8 +207,11 @@ class AppState extends ChangeNotifier {
     return d.year == n.year && d.month == n.month && d.day == n.day;
   }
 
-  int get selesaiHariIni =>
-      setoran.where((s) => s.status == StatusSetoran.selesai && _hariIni(s.selesaiPada)).length;
+  int get selesaiHariIni => setoran
+      .where(
+        (s) => s.status == StatusSetoran.selesai && _hariIni(s.selesaiPada),
+      )
+      .length;
 
   /// Petugas yang paling cocok: melayani RW tsb & bebannya paling sedikit.
   Petugas? saranPetugas(Setoran s) {
@@ -252,7 +286,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> muatSesi() async {
     await _muatProfil();
-    if (saya == null) throw Exception('Profil akun tidak ditemukan. Jalankan schema.sql di Supabase.');
+    if (saya == null)
+      throw Exception(
+        'Profil akun tidak ditemukan. Jalankan schema.sql di Supabase.',
+      );
     await muat();
     _dengarkanPerubahan();
     if (saya!.peran == Peran.petugas) unawaited(perbaruiPosisi());
@@ -266,7 +303,15 @@ class AppState extends ChangeNotifier {
     }
     await _db.auth.signOut();
     saya = null;
-    for (final l in <List<Object>>[kategori, petugas, setoran, pencairan, voucher, notif, mutasi]) {
+    for (final l in <List<Object>>[
+      kategori,
+      petugas,
+      setoran,
+      pencairan,
+      voucher,
+      notif,
+      mutasi,
+    ]) {
       l.clear();
     }
     saldo.clear();
@@ -274,7 +319,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> ubahPin(String lama, String baru) async {
-    await _db.auth.signInWithPassword(email: emailDari(teleponNasabah), password: lama);
+    await _db.auth.signInWithPassword(
+      email: emailDari(teleponNasabah),
+      password: lama,
+    );
     await _db.auth.updateUser(UserAttributes(password: baru));
   }
 
@@ -303,7 +351,9 @@ class AppState extends ChangeNotifier {
       lat: _dbl(r['lat']),
       lng: _dbl(r['lng']),
       wilayah: r['wilayah'] as String? ?? '',
-      rwLayanan: ((r['rw_layanan'] as List?) ?? const []).map((e) => (e as num).toInt()).toList(),
+      rwLayanan: ((r['rw_layanan'] as List?) ?? const [])
+          .map((e) => (e as num).toInt())
+          .toList(),
       saldo: _int(r['saldo']),
     );
   }
@@ -318,12 +368,27 @@ class AppState extends ChangeNotifier {
     try {
       final hasil = await Future.wait<List<Map<String, dynamic>>>([
         _db.from('kategori').select().order('urutan'),
-        _db.from('profiles').select('id, nama, no_hp, peran, wilayah, rw_layanan, saldo'),
-        _db.from('setoran').select('*, setoran_item(*)').order('dibuat', ascending: false),
+        _db
+            .from('profiles')
+            .select('id, nama, no_hp, peran, wilayah, rw_layanan, saldo'),
+        _db
+            .from('setoran')
+            .select('*, setoran_item(*)')
+            .order('dibuat', ascending: false),
         _db.from('pencairan').select().order('dibuat'),
         _db.from('voucher').select().order('dibuat'),
-        _db.from('notifikasi').select().eq('user_id', idSaya).order('waktu', ascending: false).limit(50),
-        _db.from('mutasi_poin').select().eq('nasabah_id', idSaya).order('waktu', ascending: false).limit(30),
+        _db
+            .from('notifikasi')
+            .select()
+            .eq('user_id', idSaya)
+            .order('waktu', ascending: false)
+            .limit(50),
+        _db
+            .from('mutasi_poin')
+            .select()
+            .eq('nasabah_id', idSaya)
+            .order('waktu', ascending: false)
+            .limit(30),
       ]);
 
       kategori
@@ -342,14 +407,18 @@ class AppState extends ChangeNotifier {
         if (p['peran'] == 'petugas') {
           final nama = p['nama'] as String? ?? '';
           final wil = p['wilayah'] as String? ?? '';
-          petugas.add(Petugas(
-            id: id,
-            nama: nama,
-            inisial: inisialDari(nama),
-            wilayah: wil.isEmpty ? 'Semua RW' : wil,
-            rw: ((p['rw_layanan'] as List?) ?? const []).map((e) => (e as num).toInt()).toList(),
-            noHp: p['no_hp'] as String? ?? '',
-          ));
+          petugas.add(
+            Petugas(
+              id: id,
+              nama: nama,
+              inisial: inisialDari(nama),
+              wilayah: wil.isEmpty ? 'Semua RW' : wil,
+              rw: ((p['rw_layanan'] as List?) ?? const [])
+                  .map((e) => (e as num).toInt())
+                  .toList(),
+              noHp: p['no_hp'] as String? ?? '',
+            ),
+          );
         }
       }
 
@@ -358,18 +427,26 @@ class AppState extends ChangeNotifier {
         ..addAll(hasil[2].map(_setoranDari));
       pencairan
         ..clear()
-        ..addAll(hasil[3].map((p) => Pencairan(
+        ..addAll(
+          hasil[3].map(
+            (p) => Pencairan(
               id: p['id'] as String,
               nasabahId: p['nasabah_id'] as String,
               nasabah: _nama[p['nasabah_id']] ?? 'Nasabah',
               poin: _int(p['poin']),
-              metode: p['metode'] == 'titip_petugas' ? MetodeTerima.titipPetugas : MetodeTerima.kantor,
+              metode: p['metode'] == 'titip_petugas'
+                  ? MetodeTerima.titipPetugas
+                  : MetodeTerima.kantor,
               dibuat: _waktu(p['dibuat'])!,
               status: statusPencairanDari(p['status'] as String?),
-            )));
+            ),
+          ),
+        );
       voucher
         ..clear()
-        ..addAll(hasil[4].map((v) => Voucher(
+        ..addAll(
+          hasil[4].map(
+            (v) => Voucher(
               id: v['id'] as String,
               nasabahId: v['nasabah_id'] as String,
               kode: v['kode'] as String,
@@ -379,18 +456,24 @@ class AppState extends ChangeNotifier {
               berlakuSampai: _waktu(v['berlaku_sampai'])!,
               terpakai: v['terpakai'] == true,
               tersimpan: v['tersimpan'] == true,
-            )));
+            ),
+          ),
+        );
       notif
         ..clear()
         ..addAll(hasil[5].map(_notifDari));
       mutasi
         ..clear()
-        ..addAll(hasil[6].map((m) => Mutasi(
+        ..addAll(
+          hasil[6].map(
+            (m) => Mutasi(
               judul: m['judul'] as String? ?? '',
               ket: m['ket'] as String? ?? '',
               delta: _int(m['delta']),
               waktu: _waktu(m['waktu'])!,
-            )));
+            ),
+          ),
+        );
     } finally {
       memuat = false;
       notifyListeners();
@@ -401,7 +484,16 @@ class AppState extends ChangeNotifier {
   void _dengarkanPerubahan() {
     if (_kanal != null) return;
     var kanal = _db.channel('ecobank-$idSaya');
-    for (final t in const ['setoran', 'setoran_item', 'pencairan', 'voucher', 'notifikasi', 'kategori', 'profiles', 'mutasi_poin']) {
+    for (final t in const [
+      'setoran',
+      'setoran_item',
+      'pencairan',
+      'voucher',
+      'notifikasi',
+      'kategori',
+      'profiles',
+      'mutasi_poin',
+    ]) {
       kanal = kanal.onPostgresChanges(
         event: PostgresChangeEvent.all,
         schema: 'public',
@@ -440,13 +532,20 @@ class AppState extends ChangeNotifier {
   // AKSI NASABAH
   // =====================================================================
 
-  Future<void> ubahLokasi({required String alamat, required int rw, required LatLng titik}) async {
-    await _db.rpc('ubah_lokasi', params: {
-      'p_alamat': alamat,
-      'p_rw': rw,
-      'p_lat': titik.latitude,
-      'p_lng': titik.longitude,
-    });
+  Future<void> ubahLokasi({
+    required String alamat,
+    required int rw,
+    required LatLng titik,
+  }) async {
+    await _db.rpc(
+      'ubah_lokasi',
+      params: {
+        'p_alamat': alamat,
+        'p_rw': rw,
+        'p_lat': titik.latitude,
+        'p_lng': titik.longitude,
+      },
+    );
     await _segarkan();
   }
 
@@ -458,18 +557,26 @@ class AppState extends ChangeNotifier {
     String? alamat,
     LatLng? titik,
   }) async {
-    final id = await _db.rpc('ajukan_setoran', params: {
-      'p_items': [
-        for (final i in items)
-          {'kategori_id': i.kategoriId, 'jenis': i.jenis, 'kemasan': i.kemasan, 'satuan': i.satuan},
-      ],
-      'p_tanggal': _tglSql(tanggal),
-      'p_slot': slot,
-      'p_catatan': catatan,
-      'p_alamat': alamat ?? saya?.alamat ?? '',
-      'p_lat': titik?.latitude,
-      'p_lng': titik?.longitude,
-    });
+    final id = await _db.rpc(
+      'ajukan_setoran',
+      params: {
+        'p_items': [
+          for (final i in items)
+            {
+              'kategori_id': i.kategoriId,
+              'jenis': i.jenis,
+              'kemasan': i.kemasan,
+              'satuan': i.satuan,
+            },
+        ],
+        'p_tanggal': _tglSql(tanggal),
+        'p_slot': slot,
+        'p_catatan': catatan,
+        'p_alamat': alamat ?? saya?.alamat ?? '',
+        'p_lat': titik?.latitude,
+        'p_lng': titik?.longitude,
+      },
+    );
     await _segarkan();
     return id as String;
   }
@@ -487,7 +594,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<String> ajukanPencairan(int poin, MetodeTerima metode) async {
-    final id = await _db.rpc('ajukan_pencairan', params: {'p_poin': poin, 'p_metode': metode.kode});
+    final id = await _db.rpc(
+      'ajukan_pencairan',
+      params: {'p_poin': poin, 'p_metode': metode.kode},
+    );
     await _segarkan();
     return id as String;
   }
@@ -504,7 +614,11 @@ class AppState extends ChangeNotifier {
       n.dibaca = true;
     }
     notifyListeners();
-    await _db.from('notifikasi').update({'dibaca': true}).eq('user_id', idSaya).eq('dibaca', false);
+    await _db
+        .from('notifikasi')
+        .update({'dibaca': true})
+        .eq('user_id', idSaya)
+        .eq('dibaca', false);
   }
 
   // =====================================================================
@@ -517,8 +631,15 @@ class AppState extends ChangeNotifier {
   }
 
   /// [berat] berisi berat aktual (kg) tiap item sesuai urutan. Mengembalikan poin.
-  Future<int> selesaikan(String id, List<double> berat, {bool foto = false}) async {
-    final poin = await _db.rpc('selesaikan_setoran', params: {'p_id': id, 'p_berat': berat, 'p_foto': foto});
+  Future<int> selesaikan(
+    String id,
+    List<double> berat, {
+    bool foto = false,
+  }) async {
+    final poin = await _db.rpc(
+      'selesaikan_setoran',
+      params: {'p_id': id, 'p_berat': berat, 'p_foto': foto},
+    );
     await _segarkan();
     return _int(poin);
   }
@@ -528,7 +649,10 @@ class AppState extends ChangeNotifier {
   // =====================================================================
 
   Future<void> tugaskan(String setoranId, String petugasId) async {
-    await _db.rpc('tugaskan', params: {'p_setoran': setoranId, 'p_petugas': petugasId});
+    await _db.rpc(
+      'tugaskan',
+      params: {'p_setoran': setoranId, 'p_petugas': petugasId},
+    );
     await _segarkan();
   }
 
@@ -592,7 +716,9 @@ class AppState extends ChangeNotifier {
       namaPendek: k['nama_pendek'] as String? ?? id,
       contoh: k['contoh'] as String? ?? '',
       hargaPerKg: _int(k['harga_per_kg']),
-      jenis: ((k['jenis'] as List?) ?? const ['Lainnya']).map((e) => e.toString()).toList(),
+      jenis: ((k['jenis'] as List?) ?? const ['Lainnya'])
+          .map((e) => e.toString())
+          .toList(),
       satuan: k['satuan'] as String? ?? 'Karung',
       icon: _ikonKategori[id] ?? Icons.recycling,
       tint: _tintKategori[id] ?? AppColors.hijauMuda,
@@ -602,8 +728,11 @@ class AppState extends ChangeNotifier {
   }
 
   Setoran _setoranDari(Map<String, dynamic> s) {
-    final itemsJson = ((s['setoran_item'] as List?) ?? const []).cast<Map<String, dynamic>>().toList()
-      ..sort((a, b) => _int(a['urutan']).compareTo(_int(b['urutan'])));
+    final itemsJson =
+        ((s['setoran_item'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>()
+            .toList()
+          ..sort((a, b) => _int(a['urutan']).compareTo(_int(b['urutan'])));
     final nasabahId = s['nasabah_id'] as String;
     return Setoran(
       id: s['id'] as String,
@@ -708,7 +837,7 @@ class AppState extends ChangeNotifier {
 /// Menyediakan [AppState] ke seluruh widget di bawahnya.
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({super.key, required AppState state, required super.child})
-      : super(notifier: state);
+    : super(notifier: state);
 
   /// Dipakai di build(): widget ikut diperbarui saat data berubah.
   static AppState of(BuildContext context) =>

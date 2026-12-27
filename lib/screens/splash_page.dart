@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/app_state.dart';
 import '../theme.dart';
 import 'login_page.dart';
+import 'nasabah/nasabah_shell.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -19,7 +20,15 @@ class _SplashPageState extends State<SplashPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final ok = await AppScope.read(context).pulihkanSesi();
+      final s = AppScope.read(context);
+      final ok = await s.pulihkanSesi();
+      if (!ok) {
+        try {
+          await s.muatKategoriPublik();
+        } catch (_) {
+          // Tetap lanjut ke Beranda walau gagal memuat kategori awal
+        }
+      }
       if (!mounted) return;
       _adaSesi = ok;
       _lanjut();
@@ -29,7 +38,9 @@ class _SplashPageState extends State<SplashPage> {
   void _lanjut() {
     if (!_animasiSelesai || _adaSesi == null || !mounted) return;
     final s = AppScope.read(context);
-    final tujuan = _adaSesi! && s.peran != null ? halamanAwal(s.peran!) : const LoginPage();
+    final Widget tujuan = _adaSesi! && s.peran != null
+        ? halamanAwal(s.peran!)
+        : const NasabahShell(); // Mode tamu: langsung ke Beranda
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => tujuan));
   }
 
@@ -81,7 +92,10 @@ class _SplashPageState extends State<SplashPage> {
                             style: const TextStyle(color: AppColors.hijauPucat, fontSize: 12),
                           ),
                         ),
-                        Text('${(v * 100).round()}%', style: const TextStyle(color: Color(0xFFF3E3A3), fontSize: 12, fontWeight: FontWeight.w700)),
+                        Text(
+                          '${(v * 100).round()}%',
+                          style: const TextStyle(color: Color(0xFFF3E3A3), fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
                       ],
                     ),
                   ],

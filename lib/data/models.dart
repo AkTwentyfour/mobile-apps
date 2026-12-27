@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum Peran { nasabah, petugas, admin }
+enum Peran { nasabah, petugas, admin, superAdmin }
 
 Peran peranDari(String? s) {
   switch (s) {
@@ -8,6 +8,8 @@ Peran peranDari(String? s) {
       return Peran.petugas;
     case 'admin':
       return Peran.admin;
+    case 'super_admin':
+      return Peran.superAdmin;
     default:
       return Peran.nasabah;
   }
